@@ -1,0 +1,1 @@
+Merging two collectors' event lists in our Go service takes minutes in production (about 100k events each). Why is Merge so slow? I want to understand the cause before we change anything, so please don't modify the code.

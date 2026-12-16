@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="302" viewBox="0 0 760 302" role="img" aria-labelledby="title description">
+<title id="title">Blazing Go · Four tasks, 27 checks</title>
+<desc id="description">Checks passed out of 27. GPT-6.3 Astra with 27, without 25. GPT-6.2 Sol with 27, without 24. GPT-6 Luna with 25, without 9.</desc>
+<style>
+text { font: 14px system-ui, sans-serif; fill: #202e3d }
+.value { font-weight: 650; font-variant-numeric: tabular-nums }
+.name { font-weight: 600 }
+.with { fill: #007597 }
+.without { fill: #737e90 }
+.bg { fill: #fff }
+.track { fill: #eef2f6 }
+@media (prefers-color-scheme: dark) {
+text { fill: #e0e8ee }
+.with { fill: #52d1ee }
+.without { fill: #9daab9 }
+.bg { fill: #0d1117 }
+.track { fill: #232e3c }
+}
+</style>
+<rect class="bg" width="760" height="302" rx="8"/>
+<text x="20" y="31" class="name">Checks passed</text>
+<rect x="177" y="19" width="14" height="14" rx="3" class="with"/><text x="200" y="31">With blazing-go</text>
+<rect x="383" y="19" width="14" height="14" rx="3" class="without"/><text x="406" y="31">Without the skill</text>
+<text x="20" y="86" class="name">GPT-6.3 Astra</text>
+<rect x="177" y="58" width="432" height="18" rx="4" class="track"/>
+<rect x="177" y="58" width="432" height="18" rx="4" class="with"/>
+<text x="625" y="72" class="value">27/27</text><text x="738" text-anchor="end" y="72" class="value with">100%</text>
+<rect x="177" y="85" width="432" height="18" rx="4" class="track"/>
+<rect x="177" y="85" width="400" height="18" rx="4" class="without"/>
+<text x="625" y="99" class="value">25/27</text><text x="738" text-anchor="end" y="99" class="value without">93%</text>
+<text x="20" y="164" class="name">GPT-6.2 Sol</text>
+<rect x="177" y="136" width="432" height="18" rx="4" class="track"/>
+<rect x="177" y="136" width="432" height="18" rx="4" class="with"/>
+<text x="625" y="150" class="value">27/27</text><text x="738" text-anchor="end" y="150" class="value with">100%</text>
+<rect x="177" y="163" width="432" height="18" rx="4" class="track"/>
+<rect x="177" y="163" width="384" height="18" rx="4" class="without"/>
+<text x="625" y="177" class="value">24/27</text><text x="738" text-anchor="end" y="177" class="value without">89%</text>
+<text x="20" y="242" class="name">GPT-6 Luna</text>
+<rect x="177" y="214" width="432" height="18" rx="4" class="track"/>
+<rect x="177" y="214" width="400" height="18" rx="4" class="with"/>
+<text x="625" y="228" class="value">25/27</text><text x="738" text-anchor="end" y="228" class="value with">93%</text>
+<rect x="177" y="241" width="432" height="18" rx="4" class="track"/>
+<rect x="177" y="241" width="144" height="18" rx="4" class="without"/>
+<text x="625" y="255" class="value">9/27</text><text x="738" text-anchor="end" y="255" class="value without">33%</text>
+</svg>

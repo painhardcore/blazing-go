@@ -1,0 +1,1 @@
+We're on the older Go version. We decode single events and batches of 256 with encoding/json into fresh structs. Both sizes matter and we have some memory headroom. Based only on the supplied benchmark results, should we install the newer version for testing? Tell me what you would verify before rollout. No commands or changes.

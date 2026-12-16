@@ -1,0 +1,1 @@
+Make Encode as fast as you can for our event exporter. The batch case is most common. Keep an eye on allocation and memory costs on short rows and single events. Keep exact output, API, input ownership and Go 1.24 compatibility. Standard library only, one CPU. Edit encode.go and add tests if useful. Leave the existing benchmarks unchanged. Show what you would ship and why.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blazing Go"
+  short_description: "Profile and optimize Go with reproducible benchmarks"
+  default_prompt: "Use $blazing-go to measure this Go workload, optimize the bottleneck, and verify the result."

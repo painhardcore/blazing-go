@@ -1,0 +1,9 @@
+**No—the observations do not show that the change fixed the p99 requirement.** HTTP p99 fell from 130 ms to 42 ms, but the after-run metric is time to enqueue and acknowledge, while the requirement measures arrival until durable commit. Those are different latency measures.
+
+With 40 clients waiting for each response, 72,000 responses in 60 seconds is 1,200 responses per second. That is the maximum rate this closed-loop test produced; the stated normal arrival rate of 900 requests per second does not describe this test’s offered load.
+
+The write counts show a growing backlog after the change: 72,000 writes were acknowledged, 48,000 committed, and 24,000 remained pending. So **at least** those 24,000 acknowledged writes had not durably committed by the end of the run. The empty starting queue and matching counts imply the service committed at an average of 800 writes per second during the run, below the 1,200 writes per second acknowledged. The 42 ms p99 therefore says nothing about whether arrival-to-commit p99 is below 100 ms.
+
+I would **not increase `GOMAXPROCS` based on this evidence**. Mean CPU use fell from 1.8 to 1.2 cores, and the measurements point to a growing gap between acknowledgement and durable completion. They don’t establish CPU saturation as the cause, so adding Go scheduler parallelism has no demonstrated path to fixing commit latency.
+
+To assess the requirement, measure arrival-to-durable-commit latency under a representative 900 requests per second, including writes still pending when the run ends. Also check that the pending-write count stays bounded over the run. The current observations show a faster acknowledgement path, but do not establish compliant durable-commit p99.

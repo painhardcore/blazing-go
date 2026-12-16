@@ -1,0 +1,27 @@
+goos: linux
+goarch: amd64
+pkg: example.org/ingest
+cpu: AMD EPYC 7543 32-Core Processor                
+             │ 1.26.12.txt  │              1.27.5.txt              │
+             │    sec/op    │    sec/op     vs base                │
+Decode/one     2.802µ ± 10%   1.744µ ± 13%  -37.78% (p=0.000 n=10)
+Decode/batch   528.5µ ± 10%   304.8µ ± 11%  -42.32% (p=0.000 n=10)
+geomean        38.48µ         23.05µ        -40.09%
+
+             │  1.26.12.txt  │              1.27.5.txt               │
+             │      B/s      │      B/s       vs base                │
+Decode/one     24.17Mi ±  9%   38.84Mi ± 15%  +60.73% (p=0.000 n=10)
+Decode/batch   32.34Mi ± 12%   56.09Mi ± 10%  +73.44% (p=0.000 n=10)
+geomean        27.96Mi         46.68Mi        +66.97%
+
+             │ 1.26.12.txt  │              1.27.5.txt              │
+             │     B/op     │     B/op      vs base                │
+Decode/one       424.0 ± 0%     136.0 ± 0%  -67.92% (p=0.000 n=10)
+Decode/batch   48.12Ki ± 0%   43.85Ki ± 0%   -8.86% (p=0.000 n=10)
+geomean        4.464Ki        2.413Ki       -45.93%
+
+             │ 1.26.12.txt │             1.27.5.txt             │
+             │  allocs/op  │ allocs/op   vs base                │
+Decode/one     13.000 ± 0%   4.000 ± 0%  -69.23% (p=0.000 n=10)
+Decode/batch   1296.0 ± 0%   522.0 ± 0%  -59.72% (p=0.000 n=10)
+geomean         129.8        45.69       -64.80%
