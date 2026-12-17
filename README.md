@@ -2,7 +2,7 @@
 
 A Go performance skill for Claude Code, Codex and other agents that support Agent Skills.
 
-Blazing Go measures before it edits. The agent saves a baseline of the original code, profiles it and measures a reference kernel as the practical floor. Then it tries a first candidate and a competing one. It keeps pushing until it meets your target or reaches the floor. It stops at behavior, safety, security and scope limits, and it reports the gain it left on the table. Questions such as "why is this slow?" get measurements and a diagnosis, with no edits.
+Blazing Go measures before it edits. The agent saves a baseline of the original code, profiles it, measures a standard-library reference kernel to beat and estimates the hardware floor. Then it tries a first candidate and a competing one. It keeps pushing until it meets your target or reaches the floor. By default it writes safe, portable Go. Assembly and `unsafe` code are on the table only when you ask for maximum speed. It stops at behavior, safety, security and scope limits, and it reports the gain it left on the table. Questions such as "why is this slow?" get measurements and a diagnosis, with no edits.
 
 ## Results
 
@@ -37,7 +37,7 @@ Median time per operation from the first of two replays. Lower is better. Each b
 Bold marks a difference above 5% that held in both replays. All submissions passed independent correctness tests.
 
 - **Claude.** All three skill versions compared fingerprints 8% to 22% faster than their no-skill versions in both replays. Record counting tied.
-- **GPT.** The skill did not make the code faster. The Astra and Sol controls wrote an AVX2 assembly loop for record counting and beat the skill versions by 26% to 39%. Every skill session stopped at the standard library's `bytes.Count`, which the skill treats as the practical floor. Sol's control also compared fingerprints faster. Luna's skill version was 61% to 65% faster on uneven inputs.
+- **GPT.** The skill did not make the code faster. The Astra and Sol controls wrote an AVX2 assembly loop for record counting and beat the skill versions by 26% to 39%. Every skill session stopped at the standard library's `bytes.Count`, which that version of the skill treated as the practical floor. The skill now treats it as a reference to beat and, when you ask for maximum speed, has the agent measure an assembly candidate. Sol's control also compared fingerprints faster. Luna's skill version was 61% to 65% faster on uneven inputs.
 
 The skill reliably adds the measurement and reporting. It does not guarantee faster code. These are single sessions on one virtual Linux amd64 host, on tasks used during development. See the [comparison with fresh controls](evals/comparison/controls.md), the [individual checks](evals/comparison/scores.tsv) and the timing samples for [GPT](evals/comparison/timings-gpt.tsv) and [Claude](evals/comparison/timings-claude.tsv). Earlier GPT runs compared the [first release](evals/comparison/results.md) and [the current skill](evals/comparison/v2.md) with the first study's controls.
 
@@ -92,7 +92,7 @@ Give it representative inputs, a target metric and any deployment constraints. I
 
 | Default | To change it, say |
 | --- | --- |
-| `unsafe`, assembly and `GOEXPERIMENT` code are kept only when they beat the best safe version beyond noise, with a portable fallback and tests | "Safe, portable Go only." |
+| Safe, portable Go. `unsafe`, assembly and `GOEXPERIMENT` code are written only when you ask for maximum speed, and kept only when they beat the best safe version beyond noise, with a portable fallback and tests | "As fast as you can; assembly is fine." or "Safe, portable Go only." |
 | Library code gets no new goroutines, global state or process-wide settings (GOMAXPROCS, GOGC, GOMEMLIMIT); the measured gain is reported | "This is a service that owns its process; tune it." |
 | No new dependencies, toolchain upgrades, PGO or build flags | "You may add modules." or "You may try Go 1.27 and PGO." |
 | Validation and hash-flooding resistance stay intact | Not adjustable. |

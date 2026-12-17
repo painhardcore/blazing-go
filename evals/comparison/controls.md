@@ -61,6 +61,8 @@ The original took about 500 µs to count records in 1 MiB and about 8,000 ns to 
 
 The skill reliably adds the measurement, the alternatives and the honest reporting the rubric asks for, on both model families. It does not reliably produce faster code. The skill tells the agent to measure a reference kernel such as `bytes.Count` as the practical floor. On records, every skill session reached that floor and stopped. Two GPT controls did not treat `bytes.Count` as a floor and beat it. The skill permits assembly that wins beyond noise, but no skill session measured any. Claude Opus and Sonnet expected no gain over `bytes.Count`, and Claude Haiku read "standard library only" as excluding assembly.
 
+The skill has since changed. It treats the standard-library kernel as a reference rather than the floor, defaults to safe Go, and asks for a measured low-level candidate when the caller wants maximum speed. In spot checks on the record counter with the revised skill, GPT Sol wrote and measured an AVX2 kernel but did not ship it because a repeat comparison could not separate it from `bytes.Count`. Claude Haiku shipped one that took 29% less time than its earlier submission in independent timing and passed the oracle. Claude Sonnet still declined without measuring. On the already-optimal task, both Sol and Sonnet kept the original. The tables above were not rerun.
+
 ## Limits
 
 This is one session per model, task and condition, on tasks used during development. The grader knew the condition. The two families ran under different harnesses and permission rules. Timings come from one virtual host. Treat the differences as observations from single sessions, not as effect sizes.

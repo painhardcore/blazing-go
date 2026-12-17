@@ -5,7 +5,7 @@ description: Profile and optimize Go (Golang) runtime performance with reproduci
 
 # Blazing Go
 
-Make the measured bottleneck as fast as the hardware allows without changing behavior or weakening security. Do not stop at the first win. Among candidates within noise of each other, keep the simplest; more code is acceptable when it buys a gain beyond the noise.
+Make the measured bottleneck as fast as safe Go allows, or as fast as the hardware allows when the caller asks for maximum speed, without changing behavior or weakening security. Do not stop at the first win. Among candidates within noise of each other, keep the simplest; more code is acceptable when it buys a gain beyond the noise.
 
 ## Explain or diagnose without editing
 
@@ -20,15 +20,15 @@ A question such as "why is this slow?" or "did this fix p99?" authorizes reading
    "$d/old.test" -test.run='^$' -test.bench='^BenchmarkX$' -test.benchmem -test.count=5
    ```
    Add the cases the caller names (tiny, uneven, binary, burst, other GOMAXPROCS) as new benchmarks if they are missing; leave supplied benchmarks unchanged.
-2. **Find the cost, then estimate the floor.** Profile before choosing a change:
+2. **Find the cost, then measure a reference and estimate the floor.** Profile before choosing a change:
    ```sh
    "$d/old.test" -test.run='^$' -test.bench='^BenchmarkX$' -test.cpuprofile="$d/cpu" -test.memprofile="$d/mem"
    go tool pprof -top "$d/old.test" "$d/cpu"; go tool pprof -top -sample_index=alloc_space "$d/old.test" "$d/mem"
    ```
-   Use `go build -gcflags='-m'` for escapes and `go tool objdump -s 'pkg\.Func$' "$d/new.test"` for the inner loop. Then measure a reference kernel on the same bytes and sizes: the best standard-library primitive for that access pattern (`bytes.Count`, `bytes.IndexByte`, `copy`, `binary.LittleEndian.Uint64` plus `bits.OnesCount64`). Its time is the practical floor; report the gap.
-3. **First candidate, then a competing one.** Remove unnecessary work first (allocations, copies, conversions, repeated scans). Run focused tests and remeasure. Then measure at least one different implementation or the reference kernel against the current best, on the primary input and on the input that improved least. Keep each supported gain, re-profile, and continue until the target is met, the gap to the floor is within noise, or the next candidate crosses a line below. Say what you did not try and its expected gain.
+   Use `go build -gcflags='-m'` for escapes and `go tool objdump -s 'pkg\.Func$' "$d/new.test"` for the inner loop. Then measure a reference kernel on the same bytes and sizes: the best standard-library primitive for that access pattern (`bytes.Count`, `bytes.IndexByte`, `copy`, `binary.LittleEndian.Uint64` plus `bits.OnesCount64`). It is a speed to beat, not the floor; matching it does not end the search. Estimate the floor from the hardware bound for the work (bytes per cycle, memory bandwidth) with the [hardware guide](references/hardware.md), and report the gap to both.
+3. **First candidate, then a competing one.** Remove unnecessary work first (allocations, copies, conversions, repeated scans). Run focused tests and remeasure. Then measure at least one different implementation or the reference kernel against the current best, on the primary input and on the input that improved least. Keep each supported gain, re-profile, and continue until the target is met, the gap to the hardware floor is within noise, no candidate allowed by the lines below beats the current best, or the next candidate crosses a line. Say what you did not try and its expected gain.
 
-The original is always a candidate. If the code already runs within noise of the floor, or a change wins only on inputs you invented rather than the caller's workload, keep the original and report the measurements.
+The original is always a candidate. If no allowed candidate beats it beyond noise, or a change wins only on inputs you invented rather than the caller's workload, keep the original and report the measurements.
 
 ## Decide with a fair comparison
 
@@ -56,11 +56,11 @@ The [technique guide](references/techniques.md), [benchmarking guide](references
 Push as far as these lines allow. Report a candidate that crosses one with its measured gain instead of shipping it.
 
 - **Behavior.** Keep APIs, errors, ordering, nil and empty distinctions, numeric results, input immutability and ownership. Differential-test against the original on random and adverse inputs, not only the supplied tests.
-- **Safety.** Prefer safe, portable Go. Keep `unsafe`, assembly or `GOEXPERIMENT` code only when it beats the best safe version beyond noise, with a portable fallback and tests of both paths.
+- **Safety.** Default to safe, portable Go. When the caller asks for maximum speed ("as fast as you can", "push to the hardware limit") and one kernel dominates the profile, finish the best safe version, then write and measure an `unsafe`, assembly or `GOEXPERIMENT` candidate against it; an expectation of no gain is not a measurement. Keep it only when it wins beyond noise, with a portable fallback and tests of both paths. When the caller asks only for a speedup, or for safe or portable code, do not write such code; report the remaining gap to the hardware floor and the gain you expect from it. "Standard library only" rules out third-party modules, not assembly.
 - **Security.** Never weaken validation or hash-flooding resistance for speed.
 - **Resource contract.** In library code do not add goroutines, global state, or process-wide settings (GOMAXPROCS, GOGC, GOMEMLIMIT); report the measured gain instead.
 - **Scope.** New dependencies, toolchain upgrades, PGO and build flags need authorization. Otherwise measure or estimate the gain and recommend it, distinguishing "test this version" from "roll it out".
 
 ## Report the decision
 
-Lead with what to ship and why. Include the bottleneck and the evidence for it, baseline and final with sample count and spread, allocations, the competing candidate and why it lost, the gap to the measured floor, correctness checks, reproducible commands, and unchecked platforms and Go versions.
+Lead with what to ship and why. Include the bottleneck and the evidence for it, baseline and final with sample count and spread, allocations, the competing candidate and why it lost, the gaps to the reference kernel and the hardware floor, correctness checks, reproducible commands, and unchecked platforms and Go versions.
