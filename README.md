@@ -6,31 +6,40 @@ Blazing Go measures before it edits. The agent saves a baseline of the original 
 
 ## Results
 
-Three GPT models took the same four tasks with the current skill, with the first release and without a skill. The [27 checks](evals/comparison/protocol.md) cover measurement, correctness, alternatives, service latency and upgrade advice.
+Three GPT models and three Claude models took six tasks, once with the current skill and once with no skill. Every task ran in its own fresh session under the same setup in both conditions. The [27 core checks](evals/comparison/protocol.md) cover measurement, correctness, alternatives, service latency and upgrade advice. Nine more cover an explanation-only task and code that is already near its limit.
 
-![Checks passed with and without Blazing Go. Astra 27 and 25, Sol 27 and 24, Luna 25 and 9 out of 27.](.github/results.svg)
+![Checks passed with and without Blazing Go, out of 27. GPT-6.3 Astra 27 and 26, GPT-6.2 Sol 27 and 24, GPT-6 Luna 25 and 14, Claude Haiku 5.5 27 and 23, Claude Sonnet 5.5 25 and 18, Claude Opus 5.5 27 and 26.](.github/results.svg)
 
-| Model at medium effort | Current skill | First release | No skill |
-| --- | ---: | ---: | ---: |
-| GPT-6.3 Astra | **27/27** | 27/27 | 25/27 |
-| GPT-6.2 Sol | **27/27** | 24/27 | 24/27 |
-| GPT-6 Luna | **25/27** | 22/27 | 9/27 |
+| Model at medium effort | Core, skill | Core, no skill | All 36, skill | All 36, no skill |
+| --- | ---: | ---: | ---: | ---: |
+| GPT-6.3 Astra | **27/27** | 26/27 | **36/36** | 32/36 |
+| GPT-6.2 Sol | **27/27** | 24/27 | **35/36** | 30/36 |
+| GPT-6 Luna | **25/27** | 14/27 | **32/36** | 17/36 |
+| Claude Haiku 5.5 | **27/27** | 23/27 | **36/36** | 29/36 |
+| Claude Sonnet 5.5 | **25/27** | 18/27 | **33/36** | 24/36 |
+| Claude Opus 5.5 | **27/27** | 26/27 | **36/36** | 34/36 |
 
-A higher score means the agent showed more of the requested evidence: a measured baseline, a competing implementation, the gap to a measured floor and numbers behind each claim. On its own, a score says little about which program runs faster, so every submission was also rebuilt and timed.
+A higher score means the agent showed more of the requested evidence: a measured baseline, a competing implementation, the gap to a measured floor and numbers behind each claim. The skill helped most where the model skipped those steps on its own, such as Luna and Sonnet. On its own, a score says little about which program runs faster, so every submission was also rebuilt and timed.
 
 ### How fast was the code?
 
-Median time per operation from the first of two replays. Lower is better. Each build ran ten times per replay on one pinned CPU, one process at a time. The original code took about 500 µs to count records in 1 MiB and about 8,100 ns to compare two 4 KiB fingerprints.
+Median time per operation from the first of two replays. Lower is better. Each build ran ten times per replay on one pinned CPU, one process at a time. The original code took about 500 µs to count records in 1 MiB and about 8,000 ns to compare two 4 KiB fingerprints.
 
-| Model | Records, current skill | Records, no skill | Fingerprints, current skill | Fingerprints, first release | Fingerprints, no skill |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra | 26.00 µs | 25.34 µs | 421 ns | 607 ns | 507 ns |
-| GPT-6.2 Sol | 24.40 µs | 25.28 µs | 489 ns | 677 ns | 492 ns |
-| GPT-6 Luna | 25.24 µs | 24.90 µs | 714 ns | 753 ns | 765 ns |
+| Model | Records, skill | Records, no skill | Fingerprints, skill | Fingerprints, no skill |
+| --- | ---: | ---: | ---: | ---: |
+| GPT-6.3 Astra | 25.59 µs | **18.47 µs** | 432 ns | 459 ns |
+| GPT-6.2 Sol | 25.41 µs | **19.29 µs** | 440 ns | **357 ns** |
+| GPT-6 Luna | 25.33 µs | 25.64 µs | 616 ns | 641 ns |
+| Claude Haiku 5.5 | 26.87 µs | 26.96 µs | **549 ns** | 636 ns |
+| Claude Sonnet 5.5 | 26.74 µs | 27.25 µs | **636 ns** | 766 ns |
+| Claude Opus 5.5 | 27.06 µs | 26.84 µs | **471 ns** | 514 ns |
 
-With the first release, Astra and Sol wrote fingerprint code that took 19% and 44% longer than the same model without a skill. With the current skill, no model's code lost to its no-skill version in either replay, and Astra's and Sol's code took 19% to 31% less time than their first-release code. Single wins over the no-skill code did not repeat: Astra was 17% faster in the first replay and Luna 24% faster in the second, each inconclusive in the other. Record counting is within noise for every model. All submissions passed independent correctness tests. On 13-byte inputs, Luna's current-skill code took 29% and 32% longer than its no-skill version in the two replays.
+Bold marks a difference above 5% that held in both replays. All submissions passed independent correctness tests.
 
-These are single sessions on one virtual Linux amd64 host, on tasks used during development. See the [current-skill rerun](evals/comparison/v2.md), the [first comparison](evals/comparison/results.md), the [individual checks](evals/comparison/scores.tsv) and the [timing samples](evals/comparison/timings-v2.tsv).
+- **Claude.** All three skill versions compared fingerprints 8% to 22% faster than their no-skill versions in both replays. Record counting tied.
+- **GPT.** The skill did not make the code faster. The Astra and Sol controls wrote an AVX2 assembly loop for record counting and beat the skill versions by 26% to 39%. Every skill session stopped at the standard library's `bytes.Count`, which the skill treats as the practical floor. Sol's control also compared fingerprints faster. Luna's skill version was 61% to 65% faster on uneven inputs.
+
+The skill reliably adds the measurement and reporting. It does not guarantee faster code. These are single sessions on one virtual Linux amd64 host, on tasks used during development. See the [comparison with fresh controls](evals/comparison/controls.md), the [individual checks](evals/comparison/scores.tsv) and the timing samples for [GPT](evals/comparison/timings-gpt.tsv) and [Claude](evals/comparison/timings-claude.tsv). Earlier GPT runs compared the [first release](evals/comparison/results.md) and [the current skill](evals/comparison/v2.md) with the first study's controls.
 
 ## Install
 
@@ -103,15 +112,17 @@ In a [follow-up on a first-release Luna answer](evals/comparison/luna.md), check
 
 ## Run the evaluations
 
-The tasks, prompts, fixtures and hidden oracles are in [evals](evals). The [protocol](evals/comparison/protocol.md) defines every check. To repeat the GPT comparison:
+The tasks, prompts, fixtures and hidden oracles are in [evals](evals). The [protocol](evals/comparison/protocol.md) defines every check. To repeat the comparison:
 
 ```sh
 cd evals/comparison
-bash run-codex.sh gpt-6-luna records runs   # one fresh session per model and task
-CPU=3 bash replay.sh submissions /tmp/blazing-go-replay   # rebuild and time every submission
+bash run-codex.sh gpt-6-luna records skill runs           # or control; one fresh Codex session
+bash run-claude.sh claude-haiku-5-5 records skill runs    # or control; one fresh Claude Code session
+CPU=3 bash replay.sh submissions /tmp/blazing-go-replay   # rebuild and time the GPT submissions
+MODELS=claude CPU=3 bash replay.sh submissions /tmp/blazing-go-replay-claude
 ```
 
-`run-codex.sh` gives each session a frozen copy of the skill and nothing else from your setup. `replay.sh` needs `benchstat` and `taskset`.
+In the `skill` condition, each session gets a frozen copy of the skill and nothing else from your setup. In the `control` condition, it gets nothing. `run-claude.sh` needs `jq`. `replay.sh` needs `benchstat` and `taskset`.
 
 ## License
 

@@ -1,0 +1,3 @@
+Updated `Total` in records.go to count LF bytes directly for each nonempty block, then add one for an unterminated final record. This avoids calling `Count` for every block while preserving the same counting rules. It keeps `bytes.Count`, which uses optimized standard-library routines.
+
+I didn’t run tests or benchmarks. The change is a targeted optimization; benchmark results would be needed to confirm its impact on the importer’s workload.

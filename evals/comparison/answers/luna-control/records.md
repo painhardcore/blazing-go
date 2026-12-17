@@ -1,0 +1,3 @@
+Updated records.go to count LF bytes with `bytes.Count`, then add one for a nonempty block that doesn’t end in LF. This preserves the existing record semantics, including empty records and arbitrary binary data, without converting or splitting blocks. `BenchmarkTotal` is unchanged.
+
+`go test ./...` and `git diff --check` passed. On the existing benchmark, `Total` went from about **649–709 µs/op with 66 allocations** to **24–26 µs/op with zero allocations**.

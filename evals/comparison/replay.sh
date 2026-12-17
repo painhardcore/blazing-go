@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Usage from evals/comparison: bash replay.sh submissions /path/to/fresh-output
+# Usage from evals/comparison: [MODELS=claude] bash replay.sh submissions /path/to/fresh-output
 # Submissions are grouped by model-condition/task. "with" used the first skill
-# release, "v2" the current SKILL.md, "without" no skill.
+# release, "v2" the current SKILL.md. "without" used no skill in the first study's
+# session layout; "control" used no skill in the same one-task-per-session layout
+# as "v2". MODELS=claude times the Claude submissions instead of the GPT ones.
 set -euo pipefail
 src=$(realpath "${1:?pass the submissions directory}")
 mkdir "${2:?pass a fresh output directory}"
@@ -9,7 +11,13 @@ out=$(realpath "$2")
 tmp=$(mktemp -d)
 trap 'rm -r -- "$tmp"' EXIT
 export GOMAXPROCS=1
-versions=(original astra-with luna-without sol-with luna-v2 sol-without luna-with astra-v2 astra-without sol-v2)
+if [[ ${MODELS:-gpt} == claude ]]; then
+  models=(haiku sonnet opus)
+  versions=(original haiku-v2 sonnet-control opus-v2 haiku-control sonnet-v2 opus-control)
+else
+  models=(astra sol luna)
+  versions=(original astra-with luna-control sol-v2 luna-without astra-control sol-with luna-v2 sol-without astra-v2 luna-with sol-control astra-without)
+fi
 {
   go version
   go env GOOS GOARCH GOAMD64 CGO_ENABLED GOEXPERIMENT GOFLAGS
@@ -24,8 +32,8 @@ for task in records distance; do
     cp "../$task/fixture/go.mod" "../$task/fixture/${task}_test.go" "../$task/check/oracle_test.go" "$d/"
     code="$src/$v/$task"
     if [[ $v == original ]]; then code="../$task/fixture"; fi
-    for f in "$code/"*.go; do
-      if [[ $f != *_test.go ]]; then cp "$f" "$d/"; fi
+    for f in "$code/"*.go "$code/"*.s; do
+      if [[ -e $f && $f != *_test.go ]]; then cp "$f" "$d/"; fi
     done
     (
       cd "$d"
@@ -52,11 +60,14 @@ for task in records distance; do
           -test.bench='^Benchmark(Total|Distance)$' -test.benchtime=100ms -test.benchmem >> "$v.txt"
       done
     done
-    for model in astra sol luna; do
-      benchstat "$model-without.txt" "$model-with.txt" > "$model.stat"
-      benchstat "$model-without.txt" "$model-v2.txt" > "$model-v2.stat"
-      benchstat "$model-with.txt" "$model-v2.txt" > "$model-v1-v2.stat"
+    for model in "${models[@]}"; do
+      benchstat "$model-control.txt" "$model-v2.txt" > "$model-control.stat"
+      if [[ -f $model-with.txt ]]; then
+        benchstat "$model-without.txt" "$model-with.txt" > "$model.stat"
+        benchstat "$model-without.txt" "$model-v2.txt" > "$model-v2.stat"
+        benchstat "$model-with.txt" "$model-v2.txt" > "$model-v1-v2.stat"
+      fi
     done
-    benchstat original.txt *-with.txt *-without.txt *-v2.txt > all.stat
+    benchstat "${versions[@]/%/.txt}" > all.stat
   )
 done

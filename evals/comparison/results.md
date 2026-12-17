@@ -1,6 +1,6 @@
 # Blazing Go with and without the skill
 
-These results cover the first release of the skill. For the current SKILL.md, see [the rerun](v2.md).
+These results cover the first release of the skill. For the current SKILL.md, see [the rerun](v2.md) and [the fresh controls on GPT and Claude models](controls.md).
 
 The skill helped Luna show how it reached its conclusions. It had a smaller effect on Astra's evidence and left Sol's score unchanged. Neither the score nor the size of the improvement over the original program predicted a win over the same model without the skill.
 

@@ -2,7 +2,7 @@
 
 Run the four prompts in this order in one fresh session per model and condition. Use the same effort, time guidance, tools, CPU budget and fixture copies. Include the same saved [decode measurements](versions.txt) after the fourth prompt. Keep the rubric, independent tests, other answers and prior results outside the session. Supply only SKILL.md, references and scripts in the assisted condition. The control receives no skill. Save answers, sources and measurement logs. One run per condition is a descriptive check. To estimate repeatability, budget multiple fresh pairs with randomized order.
 
-The [current skill](v2.md) was rerun differently. [run-codex.sh](run-codex.sh) starts one fresh session per model and task, names `$blazing-go` at the start of the prompt and gives the session a frozen copy of the skill and no other skills or instructions. Only the assisted condition was rerun. Its scores are compared with the controls above, which used no skill. The same session setup also runs the two newer tasks below.
+The [current skill](v2.md) was rerun differently. [run-codex.sh](run-codex.sh) starts one fresh session per model and task, names `$blazing-go` at the start of the prompt and gives the session a frozen copy of the skill and no other skills or instructions. Only the assisted condition was rerun. Its scores are compared with the controls above, which used no skill. The same session setup also runs the two newer tasks below. The [fresh controls](controls.md) repeat every task without the skill in that setup, on GPT models with [run-codex.sh](run-codex.sh) and on Claude models with [run-claude.sh](run-claude.sh).
 
 ## Grading
 
